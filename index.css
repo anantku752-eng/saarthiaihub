@@ -1,0 +1,74 @@
+/* Saarthi Pro Global Styles */
+@layer base {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Map Worker Markers Scale & Opacity Animations */
+@keyframes markerSelectedAnim {
+  0%, 100% {
+    transform: scale(1.18);
+    opacity: 1;
+    filter: drop-shadow(0 0 14px rgba(245, 158, 11, 0.95));
+  }
+  50% {
+    transform: scale(1.30);
+    opacity: 0.95;
+    filter: drop-shadow(0 0 24px rgba(245, 158, 11, 1));
+  }
+}
+
+@keyframes markerActiveJobAnim {
+  0%, 100% {
+    transform: scale(1.04);
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.9));
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.94;
+    filter: drop-shadow(0 0 18px rgba(16, 185, 129, 1));
+  }
+}
+
+@keyframes markerHaloPulse {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.marker-selected-anim {
+  animation: markerSelectedAnim 1.8s ease-in-out infinite;
+}
+
+.marker-active-job-anim {
+  animation: markerActiveJobAnim 2.2s ease-in-out infinite;
+}
+
+.marker-halo-pulse {
+  animation: markerHaloPulse 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.marker-halo-pulse-green {
+  animation: markerHaloPulse 2.3s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Night-calibrated Satellite/Hybrid tile styling (keeps markers & badges crisp) */
+.saarthi-night-sat .leaflet-tile-pane {
+  filter: brightness(0.76) contrast(1.14) saturate(0.88);
+}
+
+.saarthi-gmap-night-sat > div > div:first-child {
+  filter: brightness(0.82) contrast(1.12);
+}
+

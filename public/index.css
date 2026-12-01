@@ -1,0 +1,6 @@
+/* Saarthi Pro Global Styles */
+@layer base {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+}

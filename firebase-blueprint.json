@@ -1,0 +1,524 @@
+{
+  "entities": {
+    "users": {
+      "title": "UserPublicProfile",
+      "description": "Non-PII public/app profile for customers, workers, and artisans",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "role": { "type": "string", "enum": ["customer", "promate", "worker", "artisan"] },
+        "city": { "type": "string", "maxLength": 120 },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "rating": { "type": "number" },
+        "isVerified": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "displayName", "role", "createdAt"]
+    },
+    "userPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII subcollection document for owner and admins only",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "address": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "admins": {
+      "title": "AdminRecord",
+      "description": "Server-managed allowlist of admin user IDs",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "grantedAt": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "jobs": {
+      "title": "Job",
+      "description": "Hyperlocal service booking posted by customer and accepted by worker",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "promateId": { "type": "string", "maxLength": 128 },
+        "promateName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["open", "assigned", "in_progress", "completed", "cancelled"] },
+        "budget": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["pending", "customer_marked", "promate_marked", "settled"] },
+        "customerPaymentConfirmed": { "type": "boolean" },
+        "promatePaymentConfirmed": { "type": "boolean" },
+        "location": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["title", "category", "customerId", "status", "createdAt"]
+    },
+    "calls": {
+      "title": "Call",
+      "description": "WebRTC signaling session between caller and receiver",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string", "maxLength": 128 },
+        "callerName": { "type": "string", "maxLength": 120 },
+        "callerRole": { "type": "string", "maxLength": 40 },
+        "receiverId": { "type": "string", "maxLength": 128 },
+        "receiverName": { "type": "string", "maxLength": 120 },
+        "receiverRole": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["ringing", "active", "ended", "declined", "missed"] },
+        "callType": { "type": "string", "enum": ["audio", "video"] },
+        "offer": { "type": "object" },
+        "answer": { "type": "object" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "endedAt": { "type": "string" }
+      },
+      "required": ["callerId", "receiverId", "status", "callType"]
+    },
+    "iceCandidate": {
+      "title": "IceCandidate",
+      "description": "WebRTC ICE candidate subcollection item",
+      "type": "object",
+      "properties": {
+        "candidate": { "type": "string", "maxLength": 2000 },
+        "sdpMid": { "type": "string", "maxLength": 64 },
+        "sdpMLineIndex": { "type": "number" }
+      }
+    },
+    "promateSkills": {
+      "title": "PromateSkill",
+      "description": "AI-assisted geotagged skill evidence submitted by worker for human admin review",
+      "type": "object",
+      "properties": {
+        "promateId": { "type": "string", "maxLength": 128 },
+        "promateName": { "type": "string", "maxLength": 120 },
+        "skill": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "photoUrl": { "type": "string", "maxLength": 2000 },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "geotagAddress": { "type": "string", "maxLength": 300 },
+        "reviewStatus": { "type": "string", "enum": ["pending_review", "verified", "rejected", "needs_evidence"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "verifiedAt": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["promateId", "skill", "reviewStatus"]
+    },
+    "truckLocations": {
+      "title": "TruckLocation",
+      "description": "Public/Demo municipal dump truck telemetry records",
+      "type": "object",
+      "properties": {
+        "truckId": { "type": "string" },
+        "regNumber": { "type": "string" },
+        "locality": { "type": "string" },
+        "telemetryMode": { "type": "string", "enum": ["simulated_demo", "live_gps"] },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["truckId", "telemetryMode"]
+    },
+    "artisanProfiles": {
+      "title": "ArtisanProfile",
+      "description": "Kala Bazaar artisan storefront & workshop profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "workshopName": { "type": "string", "maxLength": 160 },
+        "artisanName": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 100 },
+        "state": { "type": "string", "maxLength": 100 },
+        "craftCategories": { "type": "array", "items": { "type": "string" } },
+        "story": { "type": "string", "maxLength": 2000 },
+        "verifiedByAdmin": { "type": "boolean" },
+        "acceptsCustomOrders": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "workshopName", "artisanName", "verifiedByAdmin", "createdAt"]
+    },
+    "products": {
+      "title": "KalaBazaarProduct",
+      "description": "Handmade craft product listing in Saarthi Kala Bazaar",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "artisanUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "price": { "type": "number" },
+        "stock": { "type": "number" },
+        "customizable": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "draft", "archived"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "artisanUid", "title", "category", "price", "stock", "status"]
+    },
+    "productReviews": {
+      "title": "ProductReview",
+      "description": "Verified-purchase product reviews for Kala Bazaar",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128 },
+        "buyerUid": { "type": "string", "maxLength": 128 },
+        "buyerName": { "type": "string", "maxLength": 120 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 1500 },
+        "verifiedPurchase": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["productId", "buyerUid", "orderId", "rating", "createdAt"]
+    },
+    "cartItems": {
+      "title": "CartItem",
+      "description": "User shopping cart item in Kala Bazaar",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128 },
+        "quantity": { "type": "number" },
+        "addedAt": { "type": "string" }
+      },
+      "required": ["productId", "quantity", "addedAt"]
+    },
+    "wishlistItems": {
+      "title": "WishlistItem",
+      "description": "User saved product wishlist item",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 128 },
+        "addedAt": { "type": "string" }
+      },
+      "required": ["productId", "addedAt"]
+    },
+    "customOrders": {
+      "title": "CustomOrder",
+      "description": "Made-to-order artisan commission workflow",
+      "type": "object",
+      "properties": {
+        "customerUid": { "type": "string", "maxLength": 128 },
+        "artisanUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "quoted", "accepted", "awaiting_payment", "in_production", "ready", "dispatched", "delivered", "completed", "cancelled", "disputed"]
+        },
+        "quotedPrice": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["customerUid", "artisanUid", "title", "status", "createdAt"]
+    },
+    "orders": {
+      "title": "BazaarOrder",
+      "description": "Product checkout order in Kala Bazaar",
+      "type": "object",
+      "properties": {
+        "buyerUid": { "type": "string", "maxLength": 128 },
+        "artisanUid": { "type": "string", "maxLength": 128 },
+        "totalAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "failed", "refunded", "disputed", "sandbox_simulated"] },
+        "orderStatus": { "type": "string", "enum": ["placed", "confirmed", "shipped", "delivered", "cancelled", "refunded"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["buyerUid", "artisanUid", "totalAmount", "paymentStatus", "orderStatus"]
+    },
+    "payments": {
+      "title": "PaymentRecord",
+      "description": "Server-verified payment record linked to order, booking, or subscription",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "maxLength": 128 },
+        "referenceType": { "type": "string", "enum": ["booking", "order", "custom_order", "worker_onboarding", "worker_subscription", "priority_boost"] },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "paid", "failed", "refunded", "disputed", "sandbox_simulated"] },
+        "mode": { "type": "string", "enum": ["live", "sandbox"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userUid", "referenceType", "referenceId", "amount", "status", "mode"]
+    },
+    "refunds": {
+      "title": "RefundRecord",
+      "description": "Refund request and resolution tracking",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "maxLength": 128 },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 1000 },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["requested", "approved", "processed", "rejected"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userUid", "orderId", "amount", "status"]
+    },
+    "subscriptions": {
+      "title": "WorkerSubscription",
+      "description": "Server-controlled worker subscription state (₹99/mo or ₹10/day)",
+      "type": "object",
+      "properties": {
+        "workerUid": { "type": "string", "maxLength": 128 },
+        "plan": { "type": "string", "enum": ["monthly", "daily", "none"] },
+        "active": { "type": "boolean" },
+        "expiresAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["workerUid", "plan", "active"]
+    },
+    "repairRequests": {
+      "title": "RepairRequest",
+      "description": "Repair & Reuse Hub sustainable fixing request",
+      "type": "object",
+      "properties": {
+        "requesterUid": { "type": "string", "maxLength": 128 },
+        "itemTitle": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["open", "accepted", "in_repair", "completed", "cancelled"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["requesterUid", "itemTitle", "category", "status"]
+    },
+    "civicReports": {
+      "title": "CivicReport",
+      "description": "Citizen-logged civic hazard with honest follow-up lifecycle",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "locality": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["submitted_local", "assigned", "in_progress", "resolved_verified", "reopened"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["reporterUid", "title", "status"]
+    },
+    "skillAssessments": {
+      "title": "SkillAssessment",
+      "description": "AI-assisted pre-screening assessment for local workers",
+      "type": "object",
+      "properties": {
+        "workerUid": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 80 },
+        "scorePercent": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["workerUid", "category", "scorePercent"]
+    },
+    "artisanVideoAssessments": {
+      "title": "ArtisanVideoAssessment",
+      "description": "Verified Artisan short-video practical trade skill assessment metadata and awarded badge",
+      "type": "object",
+      "properties": {
+        "workerUid": { "type": "string", "maxLength": 128 },
+        "workerName": { "type": "string", "maxLength": 120 },
+        "tradeCategory": { "type": "string", "maxLength": 80 },
+        "taskDemonstrated": { "type": "string", "maxLength": 200 },
+        "durationSeconds": { "type": "number" },
+        "videoSizeKb": { "type": "number" },
+        "overallScore": { "type": "number" },
+        "badgeTier": { "type": "string", "enum": ["Verified Artisan", "Master Artisan", "Safety Certified"] },
+        "credentialId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["awarded", "needs_retry"] },
+        "aiSummary": { "type": "string", "maxLength": 1000 },
+        "observedTools": { "type": "string", "maxLength": 400 },
+        "safetyPassed": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": [
+        "workerUid",
+        "workerName",
+        "tradeCategory",
+        "taskDemonstrated",
+        "durationSeconds",
+        "videoSizeKb",
+        "overallScore",
+        "badgeTier",
+        "credentialId",
+        "status",
+        "safetyPassed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "pricingConfig": {
+      "title": "PricingConfig",
+      "description": "Admin-managed platform fee configuration",
+      "type": "object",
+      "properties": {
+        "customerConvenienceFee": { "type": "number" },
+        "workerMonthlyPass": { "type": "number" },
+        "workerDailyPass": { "type": "number" },
+        "workerOnboardingFee": { "type": "number" },
+        "priorityBoost3Days": { "type": "number" },
+        "workerCommissionPercent": { "type": "number" },
+        "bazaarCommissionPercent": { "type": "number" },
+        "bazaarCommissionEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["customerConvenienceFee", "workerMonthlyPass", "workerDailyPass", "workerOnboardingFee", "workerCommissionPercent"]
+    },
+    "supportTickets": {
+      "title": "SupportTicket",
+      "description": "User helpdesk support and data deletion requests",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["open", "in_review", "resolved"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userUid", "subject", "status"]
+    },
+    "notifications": {
+      "title": "UserNotification",
+      "description": "User notifications without secret OTPs",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 600 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["userUid", "title", "read"]
+    },
+    "auditLogs": {
+      "title": "AuditLog",
+      "description": "Server-only immutable security and payment audit logs",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "action": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["actorUid", "action"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/users" },
+      "description": "Public profile record without PII"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/userPrivateInfo" },
+      "description": "Owner/admin isolated PII (email, phone, address)"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/admins" },
+      "description": "Verified administrator allowlist"
+    },
+    "/jobs/{jobId}": {
+      "schema": { "$ref": "#/entities/jobs" },
+      "description": "Service requests marketplace"
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/calls" },
+      "description": "WebRTC call signaling docs"
+    },
+    "/calls/{callId}/callerCandidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/iceCandidate" },
+      "description": "Caller ICE candidates"
+    },
+    "/calls/{callId}/receiverCandidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/iceCandidate" },
+      "description": "Receiver ICE candidates"
+    },
+    "/promateSkills/{skillId}": {
+      "schema": { "$ref": "#/entities/promateSkills" },
+      "description": "Worker skill submissions awaiting admin verification"
+    },
+    "/truckLocations/{truckId}": {
+      "schema": { "$ref": "#/entities/truckLocations" },
+      "description": "Demo/live dump truck telemetry"
+    },
+    "/artisanProfiles/{artisanId}": {
+      "schema": { "$ref": "#/entities/artisanProfiles" },
+      "description": "Kala Bazaar artisan storefronts"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/products" },
+      "description": "Kala Bazaar handmade listings"
+    },
+    "/productReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/productReviews" },
+      "description": "Kala Bazaar verified-buyer reviews"
+    },
+    "/carts/{userId}/items/{productId}": {
+      "schema": { "$ref": "#/entities/cartItems" },
+      "description": "User cart items"
+    },
+    "/wishlists/{userId}/items/{productId}": {
+      "schema": { "$ref": "#/entities/wishlistItems" },
+      "description": "User saved wishlist items"
+    },
+    "/customOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/customOrders" },
+      "description": "Artisan made-to-order commissions"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/orders" },
+      "description": "Kala Bazaar orders"
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/payments" },
+      "description": "Server-verified payment records"
+    },
+    "/refunds/{refundId}": {
+      "schema": { "$ref": "#/entities/refunds" },
+      "description": "Refund requests and outcomes"
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/subscriptions" },
+      "description": "Server-verified worker pass state"
+    },
+    "/repairRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/repairRequests" },
+      "description": "Repair & Reuse Hub listings"
+    },
+    "/civicReports/{reportId}": {
+      "schema": { "$ref": "#/entities/civicReports" },
+      "description": "Citizen civic hazard reports"
+    },
+    "/skillAssessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/skillAssessments" },
+      "description": "AI-assisted pre-screening results"
+    },
+    "/artisanVideoAssessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/artisanVideoAssessments" },
+      "description": "Verified Artisan short-video practical skill assessment records"
+    },
+    "/pricingConfig/{configId}": {
+      "schema": { "$ref": "#/entities/pricingConfig" },
+      "description": "Admin-managed fee configuration"
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/supportTickets" },
+      "description": "Customer/worker helpdesk and data deletion requests"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/notifications" },
+      "description": "User alerts without leaked OTP codes"
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/auditLogs" },
+      "description": "Server-only security and payment logs"
+    }
+  }
+}
